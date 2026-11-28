@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "emu/emu.h"
 #include "rom_store.h"
 
@@ -47,4 +48,14 @@ bool rom_store_load(rom_id_t id, uint8_t *buf)
     }
     uint32_t size = rom_store_size(id);
     return emu_rom_read(roms[id].name, buf, size) == (long)size && plausible(buf, size);
+}
+
+bool rom_store_is_rom(const char *name)
+{
+    for (int i = 0; i < ROM_COUNT; i++) {
+        if (strcasecmp(name, roms[i].name) == 0) {
+            return true;
+        }
+    }
+    return false;
 }

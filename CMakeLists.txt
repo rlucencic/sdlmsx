@@ -20,7 +20,7 @@ endif()
 
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../sdlemu" sdlemu)
 
-file(GLOB MSX_SOURCES "${ESP32MSX_DIR}/components/msx/*.c")
+file(GLOB MSX_SOURCES CONFIGURE_DEPENDS "${ESP32MSX_DIR}/components/msx/*.c")
 add_executable(sdlmsx
     src/main.c
     src/settings.c

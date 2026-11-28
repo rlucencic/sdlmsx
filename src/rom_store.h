@@ -20,3 +20,6 @@ uint32_t rom_store_size(rom_id_t id);
 
 /* The whole ROM into buf; false if there's none */
 bool rom_store_load(rom_id_t id, uint8_t *buf);
+
+/* `name` is one of the ROMs' files (in roms/, beside the cartridges) */
+bool rom_store_is_rom(const char *name);
