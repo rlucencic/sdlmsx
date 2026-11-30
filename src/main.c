@@ -146,18 +146,41 @@ static void render_line(int y, uint16_t *dst)
  * Home CLS/HOME, Insert INS, Delete DEL, End or Pause STOP, Page Up
  * SELECT. The numeric keypad is the joystick (8 4 6 2 and the diagonals,
  * 0 or 5 trigger A, . trigger B) in port 1 (F11 switches to 2); F12 makes
- * the cursor keys the joystick too (Alt: A, AltGr: B).
+ * the cursor keys the joystick too (Alt: A, AltGr: B). Gamepads (the
+ * runtime's): pad 0 is that joystick too, pad 1 the other port's (A
+ * trigger A, B trigger B).
  */
 enum { J_UP = 1, J_DOWN = 2, J_LEFT = 4, J_RIGHT = 8, J_A = 16, J_B = 32 };
 
-static uint8_t s_joy_pad, s_joy_arrows;
+static uint8_t s_joy_pad, s_joy_arrows, s_joy_gamepads[EMU_PADS];
 static bool s_arrows_joystick;
 static int8_t s_fkey_shift[256];    /* F6-F10 held: SHIFT was added */
 
+/* The keypad's port (settings.joystick) or the other: the keypad, the
+ * cursor keys and every gamepad but pad 1 in the first, pad 1 in the other
+ */
+static uint8_t joystick_bits(bool keypad_port)
+{
+    uint8_t b = keypad_port ? s_joy_pad | s_joy_arrows : 0;
+    for (int i = 0; i < EMU_PADS; i++) {
+        b |= (i == 1) != keypad_port ? s_joy_gamepads[i] : 0;
+    }
+    return b;
+}
+
 static void joystick_update(void)
 {
-    msx_joystick(settings.joystick, s_joy_pad | s_joy_arrows);
-    msx_joystick(3 - settings.joystick, 0);
+    msx_joystick(settings.joystick, joystick_bits(true));
+    msx_joystick(3 - settings.joystick, joystick_bits(false));
+}
+
+static void gamepad(int pad, const emu_pad_t *p)
+{
+    s_joy_gamepads[pad] = (uint8_t)((p->buttons & EMU_PAD_UP ? J_UP : 0) | (p->buttons & EMU_PAD_DOWN ? J_DOWN : 0) |
+                                    (p->buttons & EMU_PAD_LEFT ? J_LEFT : 0) |
+                                    (p->buttons & EMU_PAD_RIGHT ? J_RIGHT : 0) |
+                                    (p->buttons & EMU_PAD_FIRE ? J_A : 0) | (p->buttons & EMU_PAD_FIRE2 ? J_B : 0));
+    joystick_update();
 }
 
 static bool keypad_joystick(uint8_t usage, bool pressed)
@@ -804,8 +827,8 @@ static void status(emu_json_t *j, int section)
         snprintf(text, sizeof(text), "By position; left Alt GRAPH, right Alt CODE, F6-F10 SHIFT F1-F5, End STOP, "
                  "Page Up SELECT, the ISO key the dead key; CAPS lamp %s", (s.ppi_c & 0x40) ? "off" : "on");
         emu_json_row(j, "Keyboard", text);
-        snprintf(text, sizeof(text), "Port %d: the keypad%s; F11 port %d; F12 %s", settings.joystick,
-                 s_arrows_joystick ? " and cursor keys (0, 5, Alt A; ., AltGr B)" : " (0, 5 A; . B)",
+        snprintf(text, sizeof(text), "Port %d: the keypad%s, gamepad 0; port %d: gamepad 1; F11 swaps; F12 %s",
+                 settings.joystick, s_arrows_joystick ? ", cursor keys (0, 5, Alt A; ., AltGr B)" : " (0, 5 A; . B)",
                  3 - settings.joystick, s_arrows_joystick ? "off" : "the cursor keys too");
         emu_json_row(j, "Joystick", text);
         snprintf(text, sizeof(text), "%s; Sunrise IDE, Nextor: the hard disk A:",
@@ -938,6 +961,7 @@ static const emu_machine_t machine = {
     .audio_render = msx_audio_render,
     .audio_pending = msx_audio_pending,
     .hid_key = hid_key,
+    .gamepad = gamepad,
     .choices = choices,
     .choice_names = choice_names,
     .choice_count = sizeof(choices) / sizeof(choices[0]),

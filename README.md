@@ -161,7 +161,9 @@ INS, Delete DEL, End or Pause STOP, Page Up SELECT.
 
 **Joystick**: the numeric keypad (8 4 6 2 and the diagonals, 0 or 5 trigger
 A, `.` trigger B) in port 1; F11 switches it to port 2. F12 makes the cursor
-keys the joystick too (Alt trigger A, AltGr trigger B).
+keys the joystick too (Alt trigger A, AltGr trigger B). A gamepad is that
+joystick too, a second one port 2's (the d-pad or the left stick, A and B
+the triggers; Start is RETURN, Back SPACE).
 
 ## How it works
 
