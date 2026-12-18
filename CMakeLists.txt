@@ -6,7 +6,7 @@
 # The MSX itself is esp32msx's (../esp32msx/components/msx, platform
 # independent), the runtime sdlemu's (../sdlemu), the Z80 esp32emu's
 # (../esp32emu): all four cloned side by side.
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 project(sdlmsx C)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -34,6 +34,7 @@ target_include_directories(sdlmsx PRIVATE
 target_compile_definitions(sdlmsx PRIVATE CONFIG_Z80_TIMING_TSTATES=1 CONFIG_Z80_MSX=1 CONFIG_Z80_READ_SPECIAL=1)
 sdlemu_add_cores(sdlmsx z80 diskspace)
 target_link_libraries(sdlmsx PRIVATE sdlemu)
-target_compile_options(sdlmsx PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-unused-result)
+sdlemu_runtime_dlls(sdlmsx)
+sdlemu_warnings(sdlmsx -Wno-unused-result)
 
 install(TARGETS sdlmsx)
