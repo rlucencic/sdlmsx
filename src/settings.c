@@ -15,6 +15,7 @@ void settings_load(void)
     settings.floppy = 1;
     settings.joystick = 1;
     settings.mapper = 0;
+    settings.v9958 = 0;
     settings.ram_kb = 512;
 
     nvs_handle_t h;
@@ -37,6 +38,9 @@ void settings_load(void)
     if (nvs_get_u8(h, "mapper", &u8) == ESP_OK && u8 <= 4) {
         settings.mapper = u8;
     }
+    if (nvs_get_u8(h, "v9958", &u8) == ESP_OK && u8 <= 1) {
+        settings.v9958 = u8;
+    }
     uint16_t u16;
     if (nvs_get_u16(h, "ram_kb", &u16) == ESP_OK && u16 >= 128 && u16 <= 4096 && (u16 & (u16 - 1)) == 0) {
         settings.ram_kb = u16;
@@ -56,6 +60,7 @@ void settings_save(void)
     nvs_set_u8(h, "floppy", settings.floppy);
     nvs_set_u8(h, "joystick", settings.joystick);
     nvs_set_u8(h, "mapper", settings.mapper);
+    nvs_set_u8(h, "v9958", settings.v9958);
     nvs_set_u16(h, "ram_kb", settings.ram_kb);
     nvs_commit(h);
     nvs_close(h);

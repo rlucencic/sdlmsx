@@ -108,6 +108,7 @@ static bool start(void)
     s_cfg.model = settings.model;
     s_cfg.ram_kb = msx2 ? settings.ram_kb : 64;
     s_cfg.hz50 = settings.video == 0;
+    s_cfg.v9958 = msx2 && settings.v9958 != 0;
     s_cfg.bios = msx2 ? s_bios[1] : s_bios[0];
     s_cfg.sub_rom = msx2 ? s_sub : NULL;
     s_cfg.disk_rom = disk ? s_disk : NULL;
@@ -383,10 +384,26 @@ static void mapper_set(int i)
     }
 }
 
+static const char *const vdp_names[] = { "V9938 (MSX2)", "V9958 (MSX2+)", "" };
+
+static int vdp_get(void)
+{
+    return settings.v9958 ? 1 : 0;
+}
+
+static void vdp_set(int i)
+{
+    if (i == 0 || i == 1) {
+        settings.v9958 = (uint8_t)i;
+        settings_save();
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
     { "Memory", ram_names, ram_get, ram_set, false },
     { "Video", video_names, video_get, video_set, false },
+    { "VDP", vdp_names, vdp_get, vdp_set, false },
     { "Floppy", floppy_names, floppy_get, floppy_set, false },
     { "Mapper", mapper_names, mapper_get, mapper_set, false },
 };
