@@ -229,7 +229,12 @@ static int key_for(uint8_t usage)
     case 0x50: return MSX_KEY_LEFT;
     case 0x51: return MSX_KEY_DOWN;
     case 0x52: return MSX_KEY_UP;
+#ifdef __APPLE__
+    case 0x64: usage = 0x35; break;             /* Apple ISO ` / ~ */
+    case 0x65: return 2 * 8 + 5;                /* the dead key */
+#else
     case 0x64: case 0x65: return 2 * 8 + 5;         /* the dead key */
+#endif
     case 0xE0: case 0xE4: return MSX_KEY_CTRL;
     case 0xE1: case 0xE5: return MSX_KEY_SHIFT;
     case 0xE2: return MSX_KEY_GRAPH;
