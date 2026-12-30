@@ -226,7 +226,7 @@ flowchart LR
   V9938's commands, floppies, Nextor on a hard disk, and test cartridges for
   each mapper and the SCC; **games haven't been tried yet**.
 - No cassette, printer, MSX-MUSIC (FM-PAC) or MSX-AUDIO; no MSX2+ or turbo R;
-  `.dsk` images only (no `.dmk`); one hard disk; cartridges in one slot.
+  `.dsk` images only (no `.dmk`); one hard disk.
 - Floppies are quicker than a real drive: a sector is there as soon as it's
   asked for.
 
