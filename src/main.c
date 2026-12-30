@@ -398,16 +398,16 @@ static const emu_choice_t choices[] = {
  * "Floppy 2" here.
  */
 
-enum { DRIVE_A, DRIVE_B, DRIVE_HD, DRIVE_CART, DRIVE_CART2, DRIVES };
+enum { DRIVE_A, DRIVE_B, DRIVE_HD, DRIVE_CART, DRIVE_CART2, DRIVE_CAS, DRIVES };
 
 #define FLOPPY_720K     737280
 #define FLOPPY_360K     368640
 #define HD_32M          (32u * 1024 * 1024)
 #define HD_128M         (128u * 1024 * 1024)
 
-static const char *const extensions[] = { ".dsk", ".hdd", ".img", ".rom", ".mx1", ".mx2", NULL };
+static const char *const extensions[] = { ".dsk", ".hdd", ".img", ".rom", ".mx1", ".mx2", ".cas", NULL };
 static const char *const cart_extensions[] = { ".rom", ".mx1", ".mx2", NULL };     /* in msx/roms */
-static const char *const drive_names[] = { "Floppy 1", "Floppy 2", "Hard disk", "Cartridge", "Cartridge 2" };
+static const char *const drive_names[] = { "Floppy 1", "Floppy 2", "Hard disk", "Cartridge", "Cartridge 2", "Cassette" };
 static const disks_size_t sizes[] = {
     { FLOPPY_720K, "720 KB double-sided disk" },
     { FLOPPY_360K, "360 KB single-sided disk" },
@@ -434,6 +434,7 @@ static bool accepts(int drive, const char *name)
     switch (drive) {
     case DRIVE_HD: return has_ext(name, ".hdd") || has_ext(name, ".img");
     case DRIVE_CART: case DRIVE_CART2: return is_cart(name);
+    case DRIVE_CAS: return has_ext(name, ".cas");
     default: return has_ext(name, ".dsk");
     }
 }
@@ -550,6 +551,8 @@ static bool insert(int drive, const char *path)
         }
         restart_if_started();
         return true;
+    case DRIVE_CAS:
+        return msx_cas_insert(path);
     default:
         if (!msx_floppy_insert(drive, path)) {
             return false;
@@ -574,6 +577,9 @@ static void eject(int drive)
         msx_cart_eject(drive - DRIVE_CART);
         restart_if_started();
         break;
+    case DRIVE_CAS:
+        msx_cas_eject();
+        break;
     default:
         msx_floppy_eject(drive);
         break;
@@ -585,6 +591,7 @@ static const char *path(int drive)
     switch (drive) {
     case DRIVE_HD: return msx_hd_path();
     case DRIVE_CART: case DRIVE_CART2: return msx_cart_path(drive - DRIVE_CART);
+    case DRIVE_CAS: return msx_cas_path();
     default: return msx_floppy_path(drive);
     }
 }
@@ -887,7 +894,7 @@ static void status(emu_json_t *j, int section)
             reads = s.hd_reads;
             writes = s.hd_writes;
             light = s.hd_busy;
-        } else if (name) {
+        } else if ((d == DRIVE_CART || d == DRIVE_CART2) && name) {
             int n = d - DRIVE_CART;
             snprintf(text, sizeof(text), "%s (%s)", msx_cart_type(n) ? msx_cart_type(n) : "?",
                      msx_cart_chosen(n) ? "chosen" : "guessed");
